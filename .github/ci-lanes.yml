@@ -9,3 +9,5 @@ lanes:
   security: {class: hosted}
   secrets-scan: {class: hosted}
   pr-title: {class: hosted, events: [pull_request]}
+  # T3 (docs/test-tiers.md): tests and generated-file checks on the release PR. Hosted runner.
+  heavy: {class: hosted, tier: heavy}
