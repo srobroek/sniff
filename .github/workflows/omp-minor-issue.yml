@@ -1,3 +1,5 @@
+# Managed CI: do not edit job logic here. Change parameters, or the shared workflows in srobroek/ci-workflows.
+# Local: no shared block files an issue when a newer OMP minor line appears.
 name: OMP minor compatibility
 
 on:
@@ -16,9 +18,12 @@ permissions:
 jobs:
   detect:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
       - name: Detect newer OMP minor line
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
