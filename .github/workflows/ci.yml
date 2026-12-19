@@ -28,6 +28,9 @@ jobs:
     with:
       merge-queue: "false"
       bot-login: ${{ vars.RELEASE_APP_BOT_LOGIN }}
+      # The files a sniff release PR changes (release PR #47): a PR that changes only these runs
+      # lint and the heavy tier. Anything else on a release branch runs the full lanes.
+      release-pr-files: '["CHANGELOG.md",".release-please-manifest.json","package.json",".agents/plugins/marketplace.json",".claude-plugin/marketplace.json",".claude-plugin/plugin.json",".omp-plugin/marketplace.json",".omp-plugin/plugin.json","dist/codex/plugin.json","dist/opencode/package.json"]'
 
   # biome ci, then tsc --noEmit
   lint:
