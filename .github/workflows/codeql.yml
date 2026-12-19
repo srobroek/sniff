@@ -1,33 +1,19 @@
+# Managed CI: do not edit job logic here. Change parameters, or the shared workflows in srobroek/ci-workflows.
 name: CodeQL
 
 on:
   schedule:
-    - cron: '17 3 * * 1'
+    - cron: '17 3 * * 1'  # weekly, as before
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
-  analyze:
-    name: Analyze (${{ matrix.language }})
-    runs-on: ubuntu-latest
+  codeql:
+    uses: srobroek/ci-workflows/.github/workflows/codeql.yml@27d979ef9ecb8f83dadc5ff693a66b48b36ec86d # v1.2.0
     permissions:
-      security-events: write
       contents: read
+      security-events: write
       actions: read
-    strategy:
-      fail-fast: false
-      matrix:
-        language:
-          - actions
-          - javascript-typescript
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: github/codeql-action/init@89716f1c7b395d312f59b6b513cd0a36c87abca5 # v4
-        with:
-          languages: ${{ matrix.language }}
-          build-mode: none
-      - uses: github/codeql-action/analyze@89716f1c7b395d312f59b6b513cd0a36c87abca5 # v4
-        with:
-          category: /language:${{ matrix.language }}
+    with:
+      languages: '["actions", "javascript-typescript"]'
