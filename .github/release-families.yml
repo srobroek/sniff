@@ -1,0 +1,20 @@
+# The tag-family table that rc-gate reads (srobroek/ci-workflows, docs/rc-gate.md).
+# Releases are cut by merging the release-please PR, with no release candidate (require-rc false),
+# so the release PR runs the heavy tier and rc-gate reads its result.
+version: 1
+base-branch: main
+release-workflow: .github/workflows/release.yml
+heavy:
+  job: "heavy / heavy-gate"
+  workflow: .github/workflows/ci.yml
+components:
+  - name: sniff
+    path: .
+    require-rc: false
+    latest: true
+    # release-please-config.json lists .omp-plugin/plugin.json as a bare extra file, which rc-gate
+    # reads as marker-based text. The file has no marker, so name its version field here.
+    release-owned:
+      - {file: ".omp-plugin/plugin.json", type: json, path: "$.version"}
+    families:
+      - {kind: stable, prefix: "sniff-"}
