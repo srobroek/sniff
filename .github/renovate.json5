@@ -1,141 +1,30 @@
-// Renovate config. Automerge (minor, patch, digest, lock file maintenance) waits for the CI check: check (workflow "CI").
-// Majors and 0.x versions never automerge.
+// Renovate config. It extends the shared ci-workflows preset (github>sjors-agentic/ci-workflows//renovate/default)
+// and keeps only what this repository needs beyond it.
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    "helpers:pinGitHubActionDigests"
-  ],
-  "timezone": "Asia/Dubai",
-  "schedule": [
-    "before 6am on Monday"
-  ],
-  "ignorePaths": [
-    "**/node_modules/**",
-    "**/bower_components/**",
-    "**/vendor/**"
-  ],
-  "dependencyDashboard": {
-    "enabled": true
-  },
-  "prConcurrentLimit": 5,
-  "prHourlyLimit": 2,
-  "automerge": false,
-  "platformAutomerge": false,
-  "automergeType": "pr",
-  "ignoreTests": false,
-  "internalChecksFilter": "strict",
-  "minimumReleaseAge": "3 days",
-  "labels": [
-    "dependencies"
-  ],
+  "extends": ["github>sjors-agentic/ci-workflows//renovate/default"],
+  // The OMP minor and major rule below disables ordinary updates. A vulnerability fix must still open a PR.
   "vulnerabilityAlerts": {
-    "enabled": true,
-    "labels": [
-      "security"
-    ]
-  },
-  "lockFileMaintenance": {
-    "enabled": true,
-    "schedule": [
-      "before 6am on the first day of the month"
-    ],
-    "automerge": true,
-    "minimumReleaseAge": null
+    "enabled": true
   },
   "packageRules": [
     {
-      "description": "Automerge minor and patch updates (not 0.x) once CI passes",
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ],
-      "matchCurrentVersion": "!/^0/",
-      "automerge": true
-    },
-    {
-      "description": "Automerge digest and pin updates once CI passes",
-      "matchUpdateTypes": [
-        "digest",
-        "pin",
-        "pinDigest"
-      ],
-      "automerge": true
-    },
-    {
       "description": "bun: no locked versions, so bump the range when a newer version exists",
-      "matchManagers": [
-        "bun"
-      ],
+      "matchManagers": ["bun"],
       "rangeStrategy": "bump"
     },
     {
-      "description": "npm minor and patch updates",
-      "groupName": "npm minor and patch",
-      "matchManagers": [
-        "npm",
-        "bun"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ]
-    },
-    {
-      "description": "mise tools updates",
-      "groupName": "mise tools",
-      "matchManagers": [
-        "mise",
-        "asdf"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ]
-    },
-    {
-      "description": "github actions updates",
-      "groupName": "github actions",
-      "matchManagers": [
-        "github-actions"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "digest",
-        "pin",
-        "pinDigest"
-      ]
-    },
-    {
-      "description": "Major updates open their own PR and carry a label",
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "labels": [
-        "dependencies",
-        "major"
-      ]
-    },
-    {
-      "description": "@oh-my-pi/* patch updates arrive as one group",
+      "description": "@oh-my-pi/* patch updates arrive as one group. Stable versions only, and not vulnerability fixes: a group takes its labels, approval and automerge policy from all its members.",
       "groupName": "omp-patch",
-      "matchPackageNames": [
-        "@oh-my-pi/**"
-      ],
-      "matchUpdateTypes": [
-        "patch"
-      ]
+      "matchPackageNames": ["@oh-my-pi/**"],
+      "matchUpdateTypes": ["patch"],
+      "matchCurrentVersion": "!/^[^0-9]*0(\\.|$)/",
+      "matchJsonata": ["$not(isVulnerabilityAlert = true)"]
     },
     {
       "description": "OMP minor and major bumps stay manual (compatibility workflows open issues)",
-      "matchPackageNames": [
-        "@oh-my-pi/**"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "major"
-      ],
+      "matchPackageNames": ["@oh-my-pi/**"],
+      "matchUpdateTypes": ["minor", "major"],
       "enabled": false
     }
   ]
