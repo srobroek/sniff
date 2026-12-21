@@ -5,7 +5,11 @@ import { platformConstants, reportPersistenceSupported } from "../../src/core/re
 
 describe("OpenGrep platform assets", () => {
   test.each([
+    ["darwin", "arm64", false, "darwin-arm64"],
+    ["darwin", "x64", false, "darwin-x64"],
+    ["linux", "arm64", false, "linux-arm64"],
     ["linux", "x64", false, "linux-x64"],
+    ["linux", "arm64", true, "linux-musl-arm64"],
     ["linux", "x64", true, "linux-musl-x64"],
   ] as const)("selects %s/%s (musl=%s)", (os, cpu, musl, key) => {
     expect(openGrepAsset(os, cpu, musl)).toBe(OPENGREP_ASSETS[key]);

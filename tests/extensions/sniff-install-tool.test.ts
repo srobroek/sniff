@@ -95,6 +95,8 @@ describe("sniff tool catalog", () => {
 
 test("documented analyzer recipe IDs match the registry", () => {
 	const registryIds = Object.keys(SNIFF_ANALYZER_RECIPES).sort();
+	// A documented ID is the registry key; the catalog is built from the nested `recipe.id`.
+	for (const [key, recipe] of Object.entries(SNIFF_ANALYZER_RECIPES)) expect(recipe.id).toBe(key);
 	const documentedRecipeIds = (markdown: string, heading: string) => {
 		const headingStart = markdown.indexOf(`## ${heading}`);
 		const nextHeading = markdown.indexOf("\n## ", headingStart + 1);
