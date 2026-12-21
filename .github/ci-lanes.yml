@@ -3,8 +3,11 @@
 # every lane runs on ubuntu-latest.
 lanes:
   lint: {class: hosted}
-  test: {class: hosted}
-  generated: {class: hosted}
+  # test and generated skip a PR that changes only ordinary docs or the root README. A later glob
+  # includes a path again: docs/sniff-types.md is read by tests/extensions/sniff-install-tool.test.ts.
+  # Markdown elsewhere (.skill-source, skills, agents, references) is a test and generation input.
+  test: {class: hosted, paths: ["**", "!docs/**", "docs/sniff-types.md", "!README.md"]}
+  generated: {class: hosted, paths: ["**", "!docs/**", "!README.md"]}
   supply-chain: {class: hosted}
   security: {class: hosted}
   secrets-scan: {class: hosted}
