@@ -6,9 +6,9 @@ name: CI
 
 on:
   pull_request:
-    # edited: a retitled PR runs pr-title again. ready_for_review: ci-gate fails on a draft.
-    # labeled: the ci:heavy label starts the heavy tier on a PR.
-    types: [opened, edited, synchronize, reopened, ready_for_review, labeled]
+    # ready_for_review: ci-gate fails on a draft. No edited or labeled: a title edit or a label leaves a
+    # cancelled check behind. The heavy tier runs on dispatch and a release PR.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   # A repository with a merge queue runs the full test and generated lanes (force in ci-lanes.yml) and
@@ -19,9 +19,9 @@ on:
 
 permissions: {}
 
-# A new push cancels the PR's older run. Runs on main are never cancelled.
+# A new push cancels the PR's older run. Other events get their own group and are never cancelled.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  group: ${{ github.event.pull_request.number && format('ci-pr-{0}', github.event.pull_request.number) || format('ci-{0}-{1}-{2}', github.event_name, github.sha, github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -32,6 +32,7 @@ jobs:
     with:
       # A user-owned repository has no merge queue, so a pull request runs the queue tier too.
       merge-queue: "false"
+      heavy-label: ""
       bot-login: ${{ vars.RELEASE_APP_BOT_LOGIN }}
       # The files a sniff release PR changes (release PR #47): a PR that changes only these runs
       # lint and the heavy tier. Anything else on a release branch runs the full lanes.
@@ -112,8 +113,8 @@ jobs:
     uses: sjors-agentic/ci-workflows/.github/workflows/pr-title.yml@0308ae804508bd405d77868001da64adb1812953 # v3.0.0
     permissions: {}
 
-  # T3: the full test and generated-file checks (heavy.yml). Runs on dispatch, the ci:heavy label
-  # and a release PR, whose other lanes are only lint. A skipped heavy job passes ci-gate.
+  # T3: the full test and generated-file checks (heavy.yml). Runs on dispatch and a release PR,
+  # whose other lanes are only lint. A skipped heavy job passes ci-gate.
   heavy:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).heavy }}
