@@ -1,13 +1,12 @@
 # Lanes for the shared plan job (sjors-agentic/ci-workflows, docs/plan.md).
-# A lane name is a job id in ci.yml. A personal account has no pool, so
-# every lane runs on ubuntu-latest.
+# A lane name is a job id in ci.yml. Every job runs on ubuntu-latest.
 lanes:
-  lint: {class: hosted}
-  test: {class: hosted}
-  generated: {class: hosted}
-  supply-chain: {class: hosted}
-  security: {class: hosted}
-  secrets-scan: {class: hosted}
-  pr-title: {class: hosted, events: [pull_request]}
-  # T3 (docs/test-tiers.md): tests and generated-file checks on the release PR. Hosted runner.
-  heavy: {class: hosted, tier: heavy}
+  lint: {}
+  test: {}
+  generated: {}
+  supply-chain: {}
+  security: {}
+  secrets-scan: {}
+  pr-title: {events: [pull_request]}
+  # T3 (docs/test-tiers.md): tests and generated-file checks on the release PR.
+  heavy: {tier: heavy}
