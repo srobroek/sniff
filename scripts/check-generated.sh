@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-paths=(skills .claude .agents dist)
+paths=(skills .claude .agents dist src/core/sniff-opengrep-hardcoded-values.yml)
 
 bun run tools/generate-harness-skills.ts
 bun run tools/build-harness-bundles.ts
