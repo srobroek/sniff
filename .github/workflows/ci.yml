@@ -1,6 +1,6 @@
 # Managed CI: do not edit job logic here. Change parameters, or the shared workflows in sjors-agentic/ci-workflows.
 #
-# srobroek is a personal account with no runner pool: every job runs on ubuntu-latest.
+# Every job runs on ubuntu-latest.
 # ci-gate / verdict is the one check a ruleset should require.
 name: CI
 
@@ -11,6 +11,10 @@ on:
     types: [opened, edited, synchronize, reopened, ready_for_review, labeled]
   push:
     branches: [main]
+  # A repository with a merge queue runs the full test and generated lanes (force in ci-lanes.yml) and
+  # ci-gate / verdict on the queue commit. A user-owned repository has no queue, so this stays unused.
+  merge_group:
+    types: [checks_requested]
   workflow_dispatch:
 
 permissions: {}

@@ -1,16 +1,23 @@
 # Lanes for the shared plan job (sjors-agentic/ci-workflows, docs/plan.md).
-# A lane name is a job id in ci.yml. A personal account has no pool, so
-# every lane runs on ubuntu-latest.
+# A lane name is a job id in ci.yml. Every job runs on ubuntu-latest.
 lanes:
-  lint: {class: hosted}
+  lint: {}
   # test and generated skip a PR that changes only ordinary docs or the root README. A later glob
   # includes a path again: docs/sniff-types.md is read by tests/extensions/sniff-install-tool.test.ts.
   # Markdown elsewhere (.skill-source, skills, agents, references) is a test and generation input.
-  test: {class: hosted, paths: ["**", "!docs/**", "docs/sniff-types.md", "!README.md"]}
-  generated: {class: hosted, paths: ["**", "!docs/**", "!README.md"]}
-  supply-chain: {class: hosted}
-  security: {class: hosted}
-  secrets-scan: {class: hosted}
-  pr-title: {class: hosted, events: [pull_request]}
-  # T3 (docs/test-tiers.md): tests and generated-file checks on the release PR. Hosted runner.
-  heavy: {class: hosted, tier: heavy}
+  test: {paths: ["**", "!docs/**", "docs/sniff-types.md", "!README.md"]}
+  generated: {paths: ["**", "!docs/**", "!README.md"]}
+  supply-chain: {}
+  security: {}
+  secrets-scan: {}
+  pr-title: {events: [pull_request]}
+  # T3 (docs/test-tiers.md): tests and generated-file checks on the release PR.
+  heavy: {tier: heavy}
+# force overrides paths, never tiers. Setting it replaces v3's default (push, schedule and
+# workflow_dispatch run every lane), so those three are listed again. A merge group runs test and
+# generated in full, whatever the paths say: the queue commit is what lands on main.
+force:
+  push: all
+  schedule: all
+  workflow_dispatch: all
+  merge_group: [test, generated]

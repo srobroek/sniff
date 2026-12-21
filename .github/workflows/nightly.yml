@@ -2,7 +2,6 @@
 #
 # Runs the heavy tier (heavy.yml) when main has a commit since the last successful nightly. The
 # audits run every night, whatever changed: a new advisory needs no commit.
-# srobroek is a personal account with no runner pool: the heavy job runs on ubuntu-latest.
 name: nightly
 
 on:
