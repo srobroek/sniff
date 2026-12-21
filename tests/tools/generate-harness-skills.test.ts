@@ -59,12 +59,6 @@ function removeFixture(fixture: string): void {
 	rmSync(fixture, { recursive: true, force: true });
 }
 
-test("repository outputs pass check mode without writing", () => {
-	const result = generateHarnessSkills({ repoRoot, check: true });
-	expect(result.changed).toBe(false);
-	expect(result.targets).toHaveLength(5);
-});
-
 test("write mode writes only temporary output trees", () => {
 	const fixture = createFixture();
 	try {

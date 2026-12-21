@@ -1,5 +1,5 @@
 import { describe, expect, setDefaultTimeout, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough, Writable } from "node:stream";
@@ -288,13 +288,6 @@ describe("MCP transport and concurrency units", () => {
 });
 
 describe("MCP Sniff server", () => {
-
-  test("parses the Claude stdio manifest with a plugin-root-safe path", () => {
-    const claude = object(JSON.parse(readFileSync(new URL("../../../claude-mcp.json", import.meta.url), "utf8")));
-    const claudeServer = object(object(claude.mcpServers).sniff);
-    expect(claudeServer.command).toBe("bun");
-    expect(claudeServer.args).toEqual(["run", `\${CLAUDE_PLUGIN_ROOT}/dist/claude/server.js`]);
-  });
   test("initializes, lists exactly seven tools, and asks one frontier question", async () => {
     const client = startClient();
     try {

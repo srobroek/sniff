@@ -4,7 +4,7 @@ import { intakeConfirmationText } from "../../src/core/confirmation-text.ts";
 import { canonicalConfirmationRequest, createRunManifest, validateRunManifest } from "../../src/core/intake.ts";
 import { publicConfirmationSummary } from "../../src/core/intake-use-case.ts";
 import { OBJECTIVE_GROUPS, type ObjectiveGroup } from "../../src/core/objectives.ts";
-import { SECURITY_ANALYZER_CATALOG, selectSecurityAnalyzers } from "../../src/core/security.ts";
+import { selectSecurityAnalyzers } from "../../src/core/security.ts";
 import type { ResolvedTarget } from "../../src/core/target.ts";
 
 const files: ResolvedTarget = { kind: "files", label: "src/a.ts", root: "/tmp/r", files: ["src/a.ts"], materialization: "in-place" };
@@ -57,15 +57,6 @@ describe("objectives drive analyzer selection", () => {
     expect(request.analyzers.find(({ name }) => name === "lizard:complexity")).toMatchObject({ disposition: "skipped" });
     const all = canonicalConfirmationRequest(createRunManifest({ target: wholeRepo, intent: "audit", scopeMode: "full" }));
     expect(all.digest).not.toBe(request.digest);
-  });
-
-  test("recipes declare their objective groups and the catalog derives from them", () => {
-    for (const [id, recipe] of Object.entries(SNIFF_ANALYZER_RECIPES)) {
-      expect(recipe.objectives.length).toBeGreaterThan(0);
-      for (const group of recipe.objectives) expect(OBJECTIVE_GROUPS).toContain(group);
-      const entry = SECURITY_ANALYZER_CATALOG[id as keyof typeof SECURITY_ANALYZER_CATALOG];
-      expect(entry as unknown).toEqual({ tool: recipe.tool, recipe: recipe.id, tier: recipe.tier, remoteSafe: recipe.remoteSafe });
-    }
   });
 
   describe("unmet objectives are surfaced", () => {

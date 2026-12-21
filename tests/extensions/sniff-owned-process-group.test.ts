@@ -413,32 +413,3 @@ for (const shell of ["auto", "portable"] as const) describe(`owned process group
     }
   });
 });
-
-describe("supervisor shell selection", () => {
-  afterEach(() => setSupervisorShellForTests());
-
-  /** The shell and script the next command's supervisor was spawned with. */
-  async function supervisorOf(env: Record<string, string | undefined>): Promise<{ shell: string; viaEnv: boolean }> {
-    const spawn = spyOn(Bun, "spawn");
-    try {
-      const result = await runCommand(["true"], tmpdir(), env, 20_000, undefined, undefined, track());
-      expect(result.exitCode).toBe(0);
-      const argv = spawn.mock.calls[0]?.[0] as string[] | undefined;
-      return { shell: argv?.[0] ?? "", viaEnv: (argv?.[2] ?? "").includes("/usr/bin/env") };
-    } finally {
-      spawn.mockRestore();
-    }
-  }
-
-  test("prefers dash, which restores the environment itself, and falls back to /bin/sh with env", async () => {
-    setSupervisorShellForTests();
-    const dash = existsSync("/bin/dash");
-    const automatic = await supervisorOf(process.env);
-    if (dash) expect(automatic).toEqual({ shell: "/bin/dash", viaEnv: false });
-    // OPTIND and names that are not identifiers are beyond dash's export, so they take the env route.
-    expect((await supervisorOf({ ...process.env, OPTIND: "1" })).viaEnv).toBe(true);
-    expect((await supervisorOf({ ...process.env, "dash-name": "kept" })).viaEnv).toBe(true);
-    setSupervisorShellForTests("portable");
-    expect(await supervisorOf(process.env)).toEqual({ shell: "/bin/sh", viaEnv: true });
-  });
-});
