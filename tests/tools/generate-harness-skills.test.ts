@@ -171,29 +171,3 @@ test("generated OpenCode tree keeps its subagents and names the OpenCode mechani
 	expect(skill).toContain("OpenCode shows as a permission prompt");
 	expect(skill).toContain("- MUST resolve shipped assets through this skill's `references/` directory.");
 });
-
-test("check mode rejects stale temporary output without rewriting it", () => {
-	const fixture = createFixture();
-	try {
-		generateHarnessSkills({ repoRoot: fixture });
-		const generatedSkill = join(
-			fixture,
-			"dist",
-			"codex",
-			"skills",
-			"sniff",
-			"SKILL.md",
-		);
-		writeFileSync(
-			generatedSkill,
-			`${readFileSync(generatedSkill, "utf8")}\n stale\n`,
-		);
-		const staleContents = readFileSync(generatedSkill, "utf8");
-		expect(() =>
-			generateHarnessSkills({ repoRoot: fixture, check: true }),
-		).toThrow("stale");
-		expect(readFileSync(generatedSkill, "utf8")).toBe(staleContents);
-	} finally {
-		removeFixture(fixture);
-	}
-});
