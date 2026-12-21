@@ -141,7 +141,7 @@ describe("toolkit install lock during the v0.3.2 migration", () => {
     let entered = false;
     await expect(withToolkitLock("core", process.env, runtime, async () => {
       entered = true;
-    }, { waitMs: 300 })).rejects.toThrow("Sniff toolkit bundle core is locked by another process");
+    }, { waitMs: 0 })).rejects.toThrow("Sniff toolkit bundle core is locked by another process");
     const controller = new AbortController();
     setTimeout(() => controller.abort(), 20);
     const startedAt = Date.now();
@@ -176,7 +176,7 @@ describe("toolkit install lock during the v0.3.2 migration", () => {
     let oldEntered = false;
     await expect(legacyInstallerLock(join(cache, "core"), async () => {
       oldEntered = true;
-    }, 300)).rejects.toThrow("locked by another process");
+    }, 0)).rejects.toThrow("locked by another process");
     expect(oldEntered).toBe(false);
     held.resolve();
     await holding;
@@ -210,7 +210,7 @@ describe("toolkit install lock during the v0.3.2 migration", () => {
     mkdirSync(lockPath);
     const live = { pid: process.pid, token: "live", startedAt: longAgo };
     writeFileSync(join(lockPath, "owner.json"), JSON.stringify(live));
-    await expect(withToolkitLock("core", process.env, runtime, enter, { waitMs: 300 })).rejects.toThrow("locked by another process");
+    await expect(withToolkitLock("core", process.env, runtime, enter, { waitMs: 0 })).rejects.toThrow("locked by another process");
     expect(readLegacyOwner(join(lockPath, "owner.json"))).toEqual(live);
     expect(entered).toBe(2);
   });
@@ -275,7 +275,7 @@ describe("toolkit install lock", () => {
       let entered = false;
       await expect(withToolkitLock("core", process.env, runtime, async () => {
         entered = true;
-      }, { waitMs: 300 })).rejects.toThrow("Sniff toolkit bundle core is locked by another process");
+      }, { waitMs: 0 })).rejects.toThrow("Sniff toolkit bundle core is locked by another process");
       expect(entered).toBe(false);
       // The owner dies holding the lock; the kernel releases it, with no staleness heuristic.
       holder.kill("SIGKILL");
