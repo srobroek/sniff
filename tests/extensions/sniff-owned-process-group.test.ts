@@ -324,15 +324,21 @@ for (const shell of ["auto", "portable"] as const) describe(`owned process group
     }));
   });
 
-  test("names dash cannot import or export still reach the command exactly", async () => {
+  test("a non-numeric OPTIND alone still reaches the command exactly", async () => {
     await expectIsolatedEnvironment((_dir, printer) => ({
       SHELLOPTS: "noexec",
       BASH_ENV: printer,
       OPTIND: "not-a-number",
-      "BASH_FUNC_read%%": "() { return 0; }",
-      "dash-name": "kept",
       PWD: "/caller/pwd",
     }));
+  });
+
+  test("a name that is not a shell identifier still reaches the command exactly", async () => {
+    await expectIsolatedEnvironment(() => ({ "dash-name": "kept" }));
+  });
+
+  test("an exported shell function name still reaches the command exactly", async () => {
+    await expectIsolatedEnvironment(() => ({ "BASH_FUNC_read%%": "() { return 0; }" }));
   });
 
   test("the command receives exactly the caller's environment, not the supervisor shell's", async () => {

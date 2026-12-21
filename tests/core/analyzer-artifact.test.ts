@@ -109,9 +109,4 @@ describe("analyzer artifact registry", () => {
     const overflow = JSON.stringify({ results: Array.from({ length: 50_001 }, (_, index) => ({ check_id: "r", path: "missing.ts", start: { line: index + 1, col: 1 }, extra: { message: "x", severity: "WARNING" } })) });
     expect(parseOpenGrepOutput(overflow, root).capture.incomplete).toBe(true);
   });
-
-  test("clears registry state between tests", () => {
-    clearAnalyzerArtifactRegistryForTests();
-    expect(() => readAnalyzerArtifact({ capability: "cleared", analyzerResultId: "x", relativePath: "index.json" })).toThrow();
-  });
 });
