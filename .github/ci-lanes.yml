@@ -2,11 +2,21 @@
 # A lane name is a job id in ci.yml. Every job runs on ubuntu-latest.
 lanes:
   lint: {}
-  test: {}
-  generated: {}
+  # test and generated skip a PR that changes only Markdown under docs/ or the root README. A later glob
+  # includes a path again: docs/sniff-types.md is read by tests/extensions/sniff-install-tool.test.ts.
+  # Markdown elsewhere (.skill-source, skills, agents, references) is a test and generation input.
+  test: {paths: ["**", "!docs/**/*.md", "docs/sniff-types.md", "!README.md"]}
+  generated: {paths: ["**", "!docs/**/*.md", "!README.md"]}
   supply-chain: {}
   security: {}
   secrets-scan: {}
-  pr-title: {events: [pull_request]}
   # T3 (docs/test-tiers.md): tests and generated-file checks on the release PR.
   heavy: {tier: heavy}
+# force overrides paths, never tiers. Setting it replaces v3's default (push, schedule and
+# workflow_dispatch run every lane), so those three are listed again. A merge group runs test and
+# generated in full, whatever the paths say: the queue commit is what lands on main.
+force:
+  push: all
+  schedule: all
+  workflow_dispatch: all
+  merge_group: [test, generated]

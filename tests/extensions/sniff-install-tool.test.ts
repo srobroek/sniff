@@ -689,21 +689,20 @@ describe("runSniffInstall", () => {
 		expect(result.tools.find(({ tool }) => tool === "cargo-clippy")).toMatchObject({ status: "usable", resolvedPath: cargo });
 	});
 
-	test("real sleeping executable is classified as timed-out", async () => {
-		const dir = tempDir("sniff-sleep-");
-		const binDir = join(dir, "bin");
-		executable(join(binDir, "jscpd"), "sleep 5");
+	test("a probe that times out is classified as timed-out", async () => {
+		// The runner reports the timeout, so no probe waits. Real timeouts are covered where runCommand is tested.
 		const result = await runSniffInstall({
 			mode: "diagnose",
 			bundles: ["dup"],
-			cwd: dir,
-			env: { PATH: `${binDir}${delimiter}/bin:/usr/bin`, SNIFF_TOOLKIT_CACHE_DIR: tempDir("sniff-empty-toolkit-") },
+			runtime: fakeRuntime({
+				run: async (argv, _cwd, _env, timeoutMs) =>
+					commandResult(argv, timeoutMs, { exitCode: null, timedOut: true, error: "operation timed out" }),
+			}),
 		});
 		expect(result.ok).toBe(false);
 		expect(result.tools[0]?.status).toBe("timed-out");
-		expect(result.tools[0]?.attempts.every((attempt) => attempt.timedOut)).toBe(
-			true,
-		);
+		expect(result.tools[0]?.attempts).toHaveLength(2);
+		expect(result.tools[0]?.attempts.every((attempt) => attempt.timedOut)).toBe(true);
 	});
 
 	test("project-local-only tools require a project dependency", async () => {

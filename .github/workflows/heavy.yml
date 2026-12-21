@@ -1,7 +1,7 @@
 # Managed CI: do not edit job logic here. Change parameters, or the shared workflows in sjors-agentic/ci-workflows.
 #
-# T3, the heavy tier: the full test run and the generated-file checks. ci.yml calls it on dispatch,
-# the ci:heavy label and a release PR (which otherwise runs lint only); nightly.yml calls it on a
+# T3, the heavy tier: the full test run and the generated-file checks. ci.yml calls it on dispatch
+# and a release PR (which otherwise runs only the release-pr-lanes audits); nightly.yml calls it on a
 # schedule when main has new commits. It tests the PR head, so rc-gate can compare the head's tree.
 name: heavy
 

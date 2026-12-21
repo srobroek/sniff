@@ -1084,7 +1084,7 @@ describe("adaptive runtime boundaries", () => {
     let entered = false;
     await expect(withToolkitLock("core", process.env, runtime, async () => {
       entered = true;
-    }, { waitMs: 300 })).rejects.toThrow("Sniff toolkit bundle core is locked by another process");
+    }, { waitMs: 0 })).rejects.toThrow("Sniff toolkit bundle core is locked by another process");
     expect(entered).toBe(false);
 
     // The same lock is free once its owner finished.

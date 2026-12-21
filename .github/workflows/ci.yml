@@ -1,23 +1,27 @@
 # Managed CI: do not edit job logic here. Change parameters, or the shared workflows in sjors-agentic/ci-workflows.
 #
 # Every job runs on ubuntu-latest.
-# ci-gate / verdict is the one check a ruleset should require.
+# Require two checks in a ruleset: ci-gate / verdict (this file) and pr-title / check (pr-title.yml).
 name: CI
 
 on:
   pull_request:
-    # edited: a retitled PR runs pr-title again. ready_for_review: ci-gate fails on a draft.
-    # labeled: the ci:heavy label starts the heavy tier on a PR.
-    types: [opened, edited, synchronize, reopened, ready_for_review, labeled]
+    # ready_for_review: ci-gate fails on a draft. No edited or labeled: a title edit or a label leaves a
+    # cancelled check behind. pr-title.yml re-checks a retitle. The heavy tier runs on dispatch and a release PR.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
+  # A repository with a merge queue runs the full test and generated lanes (force in ci-lanes.yml) and
+  # ci-gate / verdict on the queue commit. A user-owned repository has no queue, so this stays unused.
+  merge_group:
+    types: [checks_requested]
   workflow_dispatch:
 
 permissions: {}
 
-# A new push cancels the PR's older run. Runs on main are never cancelled.
+# A new push cancels the PR's older run. Other events get their own group and are never cancelled.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  group: ${{ github.event.pull_request.number && format('ci-pr-{0}', github.event.pull_request.number) || format('ci-{0}-{1}-{2}', github.event_name, github.sha, github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -26,11 +30,16 @@ jobs:
     permissions:
       contents: read
     with:
+      # A user-owned repository has no merge queue, so a pull request runs the queue tier too.
       merge-queue: "false"
+      heavy-label: ""
       bot-login: ${{ vars.RELEASE_APP_BOT_LOGIN }}
-      # The files a sniff release PR changes (release PR #47): a PR that changes only these runs
-      # lint and the heavy tier. Anything else on a release branch runs the full lanes.
-      release-pr-files: '["CHANGELOG.md",".release-please-manifest.json","package.json",".agents/plugins/marketplace.json",".claude-plugin/marketplace.json",".claude-plugin/plugin.json",".omp-plugin/marketplace.json",".omp-plugin/plugin.json","dist/codex/plugin.json","dist/opencode/package.json"]'
+      # A release PR keeps the audits: lint, supply-chain, security and secrets-scan. Its heavy tier
+      # (full tests) checks the exact head in heavy.yml.
+      release-pr-lanes: '["lint","supply-chain","security","secrets-scan"]'
+      # Every file counts as a release-PR file, so a release PR always runs release-pr-lanes and the
+      # heavy tier (heavy.yml), whatever it changes.
+      release-pr-files: '["**"]'
 
   # biome ci, then tsc --noEmit
   lint:
@@ -101,14 +110,8 @@ jobs:
     with:
       sarif: false
 
-  pr-title:
-    needs: plan
-    if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes)['pr-title'] }}
-    uses: sjors-agentic/ci-workflows/.github/workflows/pr-title.yml@0308ae804508bd405d77868001da64adb1812953 # v3.0.0
-    permissions: {}
-
-  # T3: the full test and generated-file checks (heavy.yml). Runs on dispatch, the ci:heavy label
-  # and a release PR, whose other lanes are only lint. A skipped heavy job passes ci-gate.
+  # T3: the full test and generated-file checks (heavy.yml). Runs on dispatch and a release PR,
+  # whose other lanes are the release-pr-lanes audits. A skipped heavy job passes ci-gate.
   heavy:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).heavy }}
@@ -118,7 +121,7 @@ jobs:
 
   ci-gate:
     if: ${{ always() }}
-    needs: [plan, lint, test, generated, supply-chain, security, secrets-scan, pr-title, heavy]
+    needs: [plan, lint, test, generated, supply-chain, security, secrets-scan, heavy]
     uses: sjors-agentic/ci-workflows/.github/workflows/ci-gate.yml@0308ae804508bd405d77868001da64adb1812953 # v3.0.0
     permissions: {}
     with:
