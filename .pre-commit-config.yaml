@@ -3,21 +3,29 @@
 default_install_hook_types:
 - pre-commit
 - commit-msg
-exclude: (^|/)(CHANGELOG\.md|\.release-please-manifest\.json)$
+default_stages:
+- pre-commit
+exclude: (^|/)(CHANGELOG\.md|\.release-please-manifest\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|uv\.lock|poetry\.lock|Cargo\.lock|go\.sum)$
 repos:
 - repo: builtin
   hooks:
   - id: trailing-whitespace
     args:
     - --markdown-linebreak-ext=md
+    stages:
+    - pre-commit
   - id: end-of-file-fixer
+    stages:
+    - pre-commit
 - repo: https://github.com/crate-ci/typos
   rev: v1.53.0
   hooks:
   - id: typos
+    stages:
+    - pre-commit
     args:
     - --force-exclude
-    # dist/ is built output (bundled, minified-style identifiers) generated from src/.
+    # dist/ is built output (bundled, minified-style identifiers) generated from src/; bead TODO-bead: lint src/ only and drop this exclude.
     exclude: (^|/)(testdata|vendor)/|\.(svg|map)$|\.min\.(js|css)$|^dist/
 - repo: https://github.com/DavidAnson/markdownlint-cli2
   rev: v0.25.0
@@ -62,6 +70,6 @@ repos:
   - id: close-keywords
   - id: no-ai-attribution
 - repo: https://github.com/biomejs/pre-commit
-  rev: v2.5.13
+  rev: v2.6.11
   hooks:
   - id: biome-check

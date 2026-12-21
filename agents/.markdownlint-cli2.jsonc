@@ -1,0 +1,10 @@
+// Agent definitions open with YAML front matter and a prompt body, not a top-level heading.
+// bead TODO-bead: keep MD041 off for agents/ unless the prompts gain a title.
+{
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD024": { "siblings_only": true },
+    "MD041": false
+  }
+}

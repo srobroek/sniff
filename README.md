@@ -75,7 +75,6 @@ opencode plugin add 'github:srobroek/sniff#main::path:dist/opencode'
 
 OpenCode loads Sniff as a native V2 plugin with the seven tools, the skill, a `/sniff` command, and the `bloodhound` subagent. It needs no MCP server. Approvals appear as OpenCode permission prompts. See [OpenCode](docs/opencode.md) for configuration, approvals, and local development.
 
-
 ## Use Sniff
 
 Describe the target and desired outcome in the host conversation. Sniff asks for the highest-impact unresolved choice. Sniff asks for the next choice. A complete request still needs plan confirmation.

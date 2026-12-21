@@ -1,0 +1,22 @@
+// The skill reference tables and lists carry many violations that are not mechanical to fix.
+// The exceptions apply to skills/sniff only; the rest of the repository keeps the baseline.
+// bead TODO-bead: fix the skill tables and lists, then delete this file.
+{
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD024": { "siblings_only": true },
+    "MD007": false,
+    "MD012": false,
+    "MD022": false,
+    "MD029": false,
+    "MD031": false,
+    "MD032": false,
+    "MD033": false,
+    "MD034": false,
+    "MD040": false,
+    "MD055": false,
+    "MD056": false,
+    "MD060": false
+  }
+}

@@ -5,24 +5,11 @@
   "config": {
     "default": true,
     "MD013": false,
-    "MD024": { "siblings_only": true },
-    // Many violations in the skill reference tables and lists; bead TODO-bead to fix them and re-enable.
-    "MD007": false,
-    "MD012": false,
-    "MD022": false,
-    "MD029": false,
-    "MD031": false,
-    "MD032": false,
-    "MD033": false,
-    "MD034": false,
-    "MD040": false,
-    "MD041": false,
-    "MD055": false,
-    "MD056": false,
-    "MD060": false
+    "MD024": { "siblings_only": true }
   },
   // release-please writes the changelog; the base.yaml top-level exclude skips it in the hook too.
   "ignores": ["CHANGELOG.md", "**/CHANGELOG.md", "node_modules/**",
+    // bead TODO-bead: the synced copies are generated from skills/ and dropped when the sync tool lints its output.
     // Built or synced copies of skills/ (dist/, .skill-source, .agents, .claude); fix the source under skills/ instead.
     "dist/**", ".skill-source/**", ".agents/**", ".claude/**"],
   "gitignore": true

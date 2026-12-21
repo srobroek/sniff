@@ -87,6 +87,7 @@ Run the focused protocol suite with this command:
 ```sh
 bun test tests/
 ```
+
 The suite covers approval, cancellation, expiry, replay, MCP dispatch, generated skills, and bundle shape. Tests live in `tests/` and the skill and bundle generators live in `tools/`; no test or developer-only file ships inside an installed component directory (`extensions/`, `src/`, `adapters/`, `skills/`).
 
 ## Cross-harness verification

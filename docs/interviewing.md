@@ -79,7 +79,6 @@ Supported fields are `maxMinutes`, `maxAnalyzers`, and `maxFiles`.
 
 The canonical lifecycle and approval contract lives in the [Sniff skill](../.skill-source/sniff/SKILL.md). Installation, analyzer execution, report saving, and refactoring require separate approval; probe, diagnose, and list remain read-only.
 
-
 ## Related guides
 
 - [Getting started](getting-started.md)
