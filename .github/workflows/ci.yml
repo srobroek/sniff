@@ -37,9 +37,9 @@ jobs:
       # A release PR keeps the audits: lint, supply-chain, security and secrets-scan. Its heavy tier
       # (full tests) checks the exact head in heavy.yml.
       release-pr-lanes: '["lint","supply-chain","security","secrets-scan"]'
-      # The files a sniff release PR changes (release PR #47): a PR that changes only these runs
-      # release-pr-lanes and the heavy tier. Anything else on a release branch runs the full lanes.
-      release-pr-files: '["CHANGELOG.md",".release-please-manifest.json","package.json",".agents/plugins/marketplace.json",".claude-plugin/marketplace.json",".claude-plugin/plugin.json",".omp-plugin/marketplace.json",".omp-plugin/plugin.json","dist/codex/plugin.json","dist/opencode/package.json"]'
+      # Every file counts as a release-PR file, so a release PR always runs release-pr-lanes and the
+      # heavy tier (heavy.yml), whatever it changes.
+      release-pr-files: '["**"]'
 
   # biome ci, then tsc --noEmit
   lint:
