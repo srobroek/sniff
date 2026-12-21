@@ -1552,4 +1552,3 @@ export async function sniffInstallAuthorizationRequest(opts: Omit<SniffInstallOp
 	};
 	return { ...authorization, digest: createHash("sha256").update(stableJson(authorization)).digest("hex") };
 }
-
