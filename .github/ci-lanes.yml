@@ -10,7 +10,6 @@ lanes:
   supply-chain: {}
   security: {}
   secrets-scan: {}
-  pr-title: {events: [pull_request]}
   # T3 (docs/test-tiers.md): tests and generated-file checks on the release PR.
   heavy: {tier: heavy}
 # force overrides paths, never tiers. Setting it replaces v3's default (push, schedule and
