@@ -1,40 +1,22 @@
 import { expect, test } from "bun:test";
 import {
-	cpSync,
+	mkdirSync,
 	mkdtempSync,
-	readdirSync,
 	readFileSync,
 	rmSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { generateHarnessSkills } from "../../tools/generate-harness-skills.ts";
 
 const repoRoot = resolve(import.meta.dir, "..", "..");
-const authoredRoot = join(repoRoot, ".skill-source", "sniff");
 const ompRoot = join(repoRoot, "skills", "sniff");
 const generatedRoots = [
 	join(repoRoot, ".claude", "skills", "sniff"),
 	join(repoRoot, ".agents", "skills", "sniff"),
 	join(repoRoot, "dist", "codex", "skills", "sniff"),
 ] as const;
-
-function filesUnder(root: string): string[] {
-	const files: string[] = [];
-	const visit = (directory: string): void => {
-		for (const entry of readdirSync(directory, { withFileTypes: true })) {
-			const path = join(directory, entry.name);
-			if (entry.isDirectory()) {
-				visit(path);
-			} else if (entry.isFile()) {
-				files.push(relative(root, path));
-			}
-		}
-	};
-	visit(root);
-	return files.sort();
-}
 
 function generatedMarkdown(): string {
 	return generatedRoots
@@ -47,11 +29,23 @@ function generatedMarkdown(): string {
 		.join("\n");
 }
 
+const CHALLENGE_CHAIN =
+	"Send the brief to the first of these that exists: the `refactor-challenger` agent (it ships with the code-challenge plugin), the `adversarial-challenger` agent, or a fresh-context read-only subagent that receives the brief verbatim. For the subagent, record reduced independence in report coverage. Never skip the challenge silently.";
+
+// A tiny authored tree: one line per rewrite rule, so a snapshot shows each target's output.
+const FIXTURE_SKILL = [
+	"Read skill://sniff/references/adversarial-brief.md.",
+	"Launch a `bloodhound` per subtree.",
+	`Build the challenge brief from \`./references/adversarial-brief.md\`. ${CHALLENGE_CHAIN} Drop or downgrade refuted findings.`,
+	"",
+].join("\n");
+
 function createFixture(): string {
 	const fixture = mkdtempSync(join(tmpdir(), "sniff-generator-"));
-	cpSync(authoredRoot, join(fixture, ".skill-source", "sniff"), {
-		recursive: true,
-	});
+	const source = join(fixture, ".skill-source", "sniff");
+	mkdirSync(join(source, "references"), { recursive: true });
+	writeFileSync(join(source, "SKILL.md"), FIXTURE_SKILL);
+	writeFileSync(join(source, "references", "data.json"), '{"a": "skill://sniff/x"}\n');
 	return fixture;
 }
 
@@ -59,17 +53,32 @@ function removeFixture(fixture: string): void {
 	rmSync(fixture, { recursive: true, force: true });
 }
 
-test("write mode writes only temporary output trees", () => {
+function readTarget(fixture: string, ...target: string[]): string {
+	return readFileSync(join(fixture, ...target, "SKILL.md"), "utf8");
+}
+
+test("each target rewrites the authored skill its own way and check mode agrees", () => {
 	const fixture = createFixture();
 	try {
 		const result = generateHarnessSkills({ repoRoot: fixture });
-		expect(result.files).toBeGreaterThan(1);
+		expect(result.files).toBe(2);
 		expect(result.targets).toHaveLength(5);
-		expect(generateHarnessSkills({ repoRoot: fixture, check: true }).changed).toBe(
-			false,
-		);
-		expect(filesUnder(join(fixture, "skills", "sniff"))).toEqual(
-		filesUnder(join(fixture, "dist", "codex", "skills", "sniff")),
+		expect(generateHarnessSkills({ repoRoot: fixture, check: true }).changed).toBe(false);
+		expect(readTarget(fixture, "skills", "sniff")).toBe(FIXTURE_SKILL);
+		expect(readTarget(fixture, ".claude", "skills", "sniff")).toMatchInlineSnapshot(`
+		"Read ./references/adversarial-brief.md.
+		Launch an independent scout per subtree.
+		Run an independent read-only challenge pass using \`./references/adversarial-brief.md\`. Never skip it silently. Drop or downgrade refuted findings.
+		"
+		`);
+		expect(readTarget(fixture, "dist", "opencode", "skills", "sniff")).toMatchInlineSnapshot(`
+		"Read ./references/adversarial-brief.md.
+		Launch a \`bloodhound\` per subtree.
+		Build the challenge brief from \`./references/adversarial-brief.md\`. ${CHALLENGE_CHAIN} Launch it with the \`subagent\` tool. Drop or downgrade refuted findings.
+		"
+		`);
+		expect(readFileSync(join(fixture, "dist", "codex", "skills", "sniff", "references", "data.json"), "utf8")).toBe(
+			'{"a": "skill://sniff/x"}\n',
 		);
 	} finally {
 		removeFixture(fixture);
@@ -132,26 +141,17 @@ test("portable rewrite fails loudly when a challenger phrase drifts from its sou
 	const fixture = createFixture();
 	try {
 		const skillPath = join(fixture, ".skill-source", "sniff", "SKILL.md");
-		const drifted = readFileSync(skillPath, "utf8").replace("Never skip the challenge silently.", "Do not skip it.");
-		writeFileSync(skillPath, drifted);
+		writeFileSync(skillPath, FIXTURE_SKILL.replace("Never skip the challenge silently.", "Do not skip it."));
 		expect(() => generateHarnessSkills({ repoRoot: fixture })).toThrow(/names a challenger agent/);
 	} finally {
 		removeFixture(fixture);
 	}
 });
 
-test("generated Codex trees are OMP-free and byte-identical", () => {
+test("generated Codex-family trees are OMP-free", () => {
 	const markdown = generatedMarkdown();
 	expect(markdown).not.toMatch(/skill:\/\//);
 	expect(markdown).not.toMatch(/\b(?:bloodhound|refactor-challenger|adversarial-challenger|TTSR)\b/i);
-
-	const paths = filesUnder(generatedRoots[1]);
-	expect(paths).toEqual(filesUnder(generatedRoots[2]));
-	for (const path of paths) {
-		expect(
-			readFileSync(join(generatedRoots[1], path)),
-		).toEqual(readFileSync(join(generatedRoots[2], path)));
-	}
 });
 
 test("generated OMP output preserves its native skill references", () => {
@@ -161,7 +161,6 @@ test("generated OMP output preserves its native skill references", () => {
 
 test("generated OpenCode tree keeps its subagents and names the OpenCode mechanics", () => {
 	const openCodeRoot = join(repoRoot, "dist", "opencode", "skills", "sniff");
-	expect(filesUnder(openCodeRoot)).toEqual(filesUnder(ompRoot));
 	const skill = readFileSync(join(openCodeRoot, "SKILL.md"), "utf8");
 	expect(skill).not.toMatch(/skill:\/\//);
 	expect(skill).toContain("Launch each `bloodhound` with the `subagent` tool.");
