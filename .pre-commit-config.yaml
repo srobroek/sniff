@@ -65,7 +65,7 @@ repos:
     stages:
     - pre-commit
 - repo: https://github.com/sjors-agentic/ci-workflows
-  rev: v2.1.0
+  rev: v3.0.0
   hooks:
   - id: close-keywords
   - id: no-ai-attribution
