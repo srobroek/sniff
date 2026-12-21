@@ -68,8 +68,7 @@ jobs:
       - uses: sjors-agentic/ci-workflows/actions/setup-ci@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
         with:
           tools: bun@1.4.2
-      - run: bun run skills:check
-      - run: bun run bundles:check
+      - run: bun run generated:check
 
   # osv-scanner finds known advisories in bun.lock (@modelcontextprotocol/sdk, tar, adm-zip and
   # others). They are reported, not blocking, until the dependencies are updated.

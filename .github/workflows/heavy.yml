@@ -26,8 +26,7 @@ jobs:
         with:
           tools: bun@1.4.2
       - run: bun test
-      - run: bun run skills:check
-      - run: bun run bundles:check
+      - run: bun run generated:check
 
   heavy-gate:
     if: ${{ always() }}

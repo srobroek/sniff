@@ -111,7 +111,7 @@ Rebuild after a change with the pinned Bun from `.tool-versions`:
 ```sh
 mise install
 bun run bundles
-bun run skills:check
+bun run generated:check
 ```
 
 Then run `/reload` in OpenCode, or save the config file again.

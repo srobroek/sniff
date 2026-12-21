@@ -91,7 +91,7 @@ The suite covers approval, cancellation, expiry, replay, MCP dispatch, generated
 
 ## Cross-harness verification
 
-Run `bun run bundles:check` to verify generated harness bundles and the OpenGrep rule copy. Run `bun run check` before publishing an adapter or portable-core change.
+Run `bun run generated:check` on a clean tree to verify the generated skills, harness bundles and the OpenGrep rule copy. Run `bun run check` before publishing an adapter or portable-core change.
 
 The external matrix directory holds cross-harness evidence because it contains temporary target paths and session records.
 
