@@ -1,0 +1,5 @@
+[default.extend-words]
+# "mis" is a prefix in "mis-parse" style words and a pattern fragment in the language reference notes.
+mis = "mis"
+# Accepted spelling in test names and messages.
+unparseable = "unparseable"

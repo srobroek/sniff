@@ -197,7 +197,7 @@ describe("bounded analyzer output projections", () => {
 		expect(parsed.capture.incomplete).toBe(true);
 		expect(parsed.capture.reason).toContain("escaped");
 	});
- 
+
 		test("projects SARIF results and rejects escaped paths", () => {
 			const root = tempDir("sniff-sarif-target-");
 			mkdirSync(join(root, "src"), { recursive: true });

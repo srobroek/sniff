@@ -18,7 +18,7 @@
     ]
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.13",
+    "@biomejs/biome": "2.6.11",
     "@oh-my-pi/pi-ai": "18.2.1",
     "@oh-my-pi/pi-coding-agent": "18.2.1",
     "@opencode/plugin": "2.2.1",

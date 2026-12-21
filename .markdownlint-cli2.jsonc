@@ -1,0 +1,16 @@
+// .markdownlint-cli2.jsonc for a repository that has not taken the shared markdownlint base
+// (.config/ciwf/markdownlint.yaml, docs/presets/markdownlint.md). The markdownlint-cli2 hook of base.yaml reads it.
+// The rules repeat presets/markdownlint/markdownlint.yaml; test_prek_presets.py checks that they agree.
+{
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD024": { "siblings_only": true }
+  },
+  // release-please writes the changelog; the base.yaml top-level exclude skips it in the hook too.
+  "ignores": ["CHANGELOG.md", "**/CHANGELOG.md", "node_modules/**",
+    // bead TODO-bead: the synced copies are generated from skills/ and dropped when the sync tool lints its output.
+    // Built or synced copies of skills/ (dist/, .skill-source, .agents, .claude); fix the source under skills/ instead.
+    "dist/**", ".skill-source/**", ".agents/**", ".claude/**"],
+  "gitignore": true
+}
