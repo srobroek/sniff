@@ -62,6 +62,6 @@ repos:
   - id: close-keywords
   - id: no-ai-attribution
 - repo: https://github.com/biomejs/pre-commit
-  rev: v2.6.11
+  rev: v2.5.13
   hooks:
   - id: biome-check
