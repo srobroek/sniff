@@ -1,5 +1,5 @@
 // The skill reference tables and lists carry many violations that are not mechanical to fix.
-// The exceptions apply to skills/sniff only; the rest of the repository keeps the baseline.
+// The exceptions apply to skills/ only (the generator mirrors skills/sniff and deletes extra files there); the rest of the repository keeps the baseline.
 // bead TODO-bead: fix the skill tables and lists, then delete this file.
 {
   "config": {
