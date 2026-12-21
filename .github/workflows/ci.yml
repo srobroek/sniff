@@ -1,7 +1,7 @@
 # Managed CI: do not edit job logic here. Change parameters, or the shared workflows in sjors-agentic/ci-workflows.
 #
 # Every job runs on ubuntu-latest.
-# ci-gate / verdict is the one check a ruleset should require.
+# Require two checks in a ruleset: ci-gate / verdict (this file) and pr-title / check (pr-title.yml).
 name: CI
 
 on:

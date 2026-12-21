@@ -2,11 +2,11 @@
 # A lane name is a job id in ci.yml. Every job runs on ubuntu-latest.
 lanes:
   lint: {}
-  # test and generated skip a PR that changes only ordinary docs or the root README. A later glob
+  # test and generated skip a PR that changes only Markdown under docs/ or the root README. A later glob
   # includes a path again: docs/sniff-types.md is read by tests/extensions/sniff-install-tool.test.ts.
   # Markdown elsewhere (.skill-source, skills, agents, references) is a test and generation input.
-  test: {paths: ["**", "!docs/**", "docs/sniff-types.md", "!README.md"]}
-  generated: {paths: ["**", "!docs/**", "!README.md"]}
+  test: {paths: ["**", "!docs/**/*.md", "docs/sniff-types.md", "!README.md"]}
+  generated: {paths: ["**", "!docs/**/*.md", "!README.md"]}
   supply-chain: {}
   security: {}
   secrets-scan: {}
