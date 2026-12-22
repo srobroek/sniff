@@ -25,3 +25,4 @@ dist/opencode/*
 !dist/opencode/skills/**
 *.log
 .DS_Store
+.task/
