@@ -65,7 +65,7 @@ repos:
     stages:
     - pre-commit
 - repo: https://github.com/sjors-agentic/ci-workflows
-  rev: 0308ae804508bd405d77868001da64adb1812953 # frozen: v3.0.0
+  rev: 9f86604649a5cad272cb04a3dac973af9d42e1a5 # frozen: v3.1.0
   hooks:
   - id: close-keywords
   - id: no-ai-attribution
