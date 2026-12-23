@@ -7,9 +7,7 @@ lanes:
   # Markdown elsewhere (.skill-source, skills, agents, references) is a test and generation input.
   test: {paths: ["**", "!docs/**/*.md", "docs/sniff-types.md", "!README.md"]}
   generated: {paths: ["**", "!docs/**/*.md", "!README.md"]}
-  supply-chain: {}
-  security: {}
-  secrets-scan: {}
+  static-checks: {}
   # T3 (docs/test-tiers.md): tests and generated-file checks on the release PR.
   heavy: {tier: heavy}
 # force overrides paths, never tiers. Setting it replaces v3's default (push, schedule and

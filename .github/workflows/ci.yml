@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   plan:
-    uses: sjors-agentic/ci-workflows/.github/workflows/plan.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/plan.yml@544f376abd2b5c105f52408287f6cd5b649e809c # v3.7.0
     permissions:
       contents: read
     with:
@@ -34,9 +34,9 @@ jobs:
       merge-queue: "false"
       heavy-label: ""
       bot-login: ${{ vars.RELEASE_APP_BOT_LOGIN }}
-      # A release PR keeps the audits: lint, supply-chain, security and secrets-scan. Its heavy tier
+      # A release PR keeps the audits: lint and static-checks (supply-chain, security and secrets-scan). Its heavy tier
       # (full tests) checks the exact head in heavy.yml.
-      release-pr-lanes: '["lint","supply-chain","security","secrets-scan"]'
+      release-pr-lanes: '["lint","static-checks"]'
       # Every file counts as a release-PR file, so a release PR always runs release-pr-lanes and the
       # heavy tier (heavy.yml), whatever it changes.
       release-pr-files: '["**"]'
@@ -45,17 +45,26 @@ jobs:
   lint:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).lint }}
-    uses: sjors-agentic/ci-workflows/.github/workflows/lint.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/lint.yml@544f376abd2b5c105f52408287f6cd5b649e809c # v3.7.0
     permissions:
       contents: read
     with:
       languages: '["js"]'
       toolchain: mise # reads .tool-versions for bun
+      # Warn only: findings are annotations and a job-summary table, never a failure (docs/hygiene.md).
+      hygiene: all
+      # The generated skills and harness bundles (scripts/check-generated.sh regenerates them) are excluded by
+      # path, not baselined. The same globs as HYGIENE_EXCLUDE in Taskfile.yml.
+      hygiene-exclude-paths: |-
+        skills/**
+        .claude/**
+        .agents/**
+        dist/**
 
   test:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).test }}
-    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@544f376abd2b5c105f52408287f6cd5b649e809c # v3.7.0
     permissions:
       contents: read
     with:
@@ -74,41 +83,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: sjors-agentic/ci-workflows/actions/setup-ci@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
+      - uses: sjors-agentic/ci-workflows/actions/setup-ci@544f376abd2b5c105f52408287f6cd5b649e809c # v3.7.0
         with:
           tools: bun@1.4.2
       - run: bun run generated:check
 
+  # supply-chain, security and secrets-scan as the three parts of one job (static-checks.yml): one runner and one setup.
   # osv-scanner finds known advisories in bun.lock (@modelcontextprotocol/sdk, tar, adm-zip and
   # others). They are reported, not blocking, until the dependencies are updated.
-  supply-chain:
+  static-checks:
     needs: plan
-    if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes)['supply-chain'] }}
-    uses: sjors-agentic/ci-workflows/.github/workflows/supply-chain.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
-    permissions:
-      contents: read
-    with:
-      sarif: false
-      report-only: osv-scanner
-
-  security:
-    needs: plan
-    if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).security }}
-    uses: sjors-agentic/ci-workflows/.github/workflows/security.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
+    if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes)['static-checks'] }}
+    uses: sjors-agentic/ci-workflows/.github/workflows/static-checks.yml@544f376abd2b5c105f52408287f6cd5b649e809c # v3.7.0
     permissions:
       contents: read
       actions: read
     with:
-      sarif: false
-
-  secrets-scan:
-    needs: plan
-    if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes)['secrets-scan'] }}
-    uses: sjors-agentic/ci-workflows/.github/workflows/secrets-scan.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
-    permissions:
-      contents: read
-    with:
-      sarif: false
+      supply-chain-sarif: false
+      supply-chain-report-only: osv-scanner
+      security-sarif: false
+      secrets-scan-sarif: false
 
   # T3: the full test and generated-file checks (heavy.yml). Runs on dispatch and a release PR,
   # whose other lanes are the release-pr-lanes audits. A skipped heavy job passes ci-gate.
@@ -121,8 +115,8 @@ jobs:
 
   ci-gate:
     if: ${{ always() }}
-    needs: [plan, lint, test, generated, supply-chain, security, secrets-scan, heavy]
-    uses: sjors-agentic/ci-workflows/.github/workflows/ci-gate.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
+    needs: [plan, lint, test, generated, static-checks, heavy]
+    uses: sjors-agentic/ci-workflows/.github/workflows/ci-gate.yml@544f376abd2b5c105f52408287f6cd5b649e809c # v3.7.0
     permissions: {}
     with:
       needs: ${{ toJSON(needs) }}
