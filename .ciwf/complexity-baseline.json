@@ -1,0 +1,47 @@
+{
+  "limit": 15,
+  "functions": {
+    "adapters/mcp/server.ts::consume": 36,
+    "adapters/mcp/server.ts::inspectInput": 18,
+    "adapters/mcp/server.ts::install": 27,
+    "adapters/mcp/server.ts::intake": 24,
+    "adapters/mcp/server.ts::validateRpcMessage": 17,
+    "src/core/analyzer-output.ts::parseCsv": 41,
+    "src/core/analyzer-output.ts::parseGitleaksOutput": 27,
+    "src/core/analyzer-output.ts::parseLizardOutput": 28,
+    "src/core/analyzer-output.ts::parseSarifOutput": 61,
+    "src/core/analyzer-recipes.ts::loadRecipe": 18,
+    "src/core/install.ts::acquireLegacyToolkitLock": 22,
+    "src/core/install.ts::ensureRustToolchain": 18,
+    "src/core/install.ts::gitleaksHistoryBound": 22,
+    "src/core/install.ts::inspectTool": 27,
+    "src/core/install.ts::installMiseBundleUnlocked": 48,
+    "src/core/install.ts::installUnmanagedTool": 29,
+    "src/core/install.ts::readBounded": 17,
+    "src/core/install.ts::runSniffAnalyzer": 67,
+    "src/core/install.ts::runSniffInstall": 100,
+    "src/core/intake-use-case.ts::runSniffIntakeTool": 17,
+    "src/core/model-content.ts::analyzerProjection": 17,
+    "src/core/opengrep.ts::parseOpenGrepOutput": 23,
+    "src/core/report-native-persistence.ts::saveReportEntriesAt": 75,
+    "src/core/report.ts::renderMarkdown": 16,
+    "src/core/security.ts::selectSecurityAnalyzers": 74,
+    "src/core/target-provider.ts::materializeProviderTarget": 18,
+    "src/core/target-provider.ts::releaseMetadataCommand": 18,
+    "src/core/target-provider.ts::resolveHistoryAtRoot": 29,
+    "src/core/target-provider.ts::resolveProviderTarget": 17,
+    "src/core/target.ts::createTemporaryCheckout": 26,
+    "src/core/target.ts::parseGitNameStatus": 83,
+    "src/core/target.ts::parseGitStatusPorcelain": 26,
+    "tests/adapters/mcp/server.test.ts::(anonymous)": 41,
+    "tests/extensions/sniff-adaptive-intake.test.ts::runner": 18,
+    "tests/extensions/sniff-runtime-boundaries.test.ts::runner": 36,
+    "tests/extensions/sniff-toolkit-lock.test.ts::legacyInstallerLock": 20
+  },
+  "grown": [
+    {
+      "reason": "first baseline",
+      "count": 36
+    }
+  ]
+}
