@@ -13,7 +13,7 @@ permissions: {}
 jobs:
   codeql:
     if: github.event_name != 'release' || !github.event.release.prerelease
-    uses: sjors-agentic/ci-workflows/.github/workflows/codeql.yml@86391e748a9ab82561ccc9273ac3cfca19a39db1 # v3.11.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/codeql.yml@3a824314def9799e7e9aced630590e0cea259900 # v3.16.0
     permissions:
       contents: read
       security-events: write
