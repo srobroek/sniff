@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   plan:
-    uses: sjors-agentic/ci-workflows/.github/workflows/plan.yml@86391e748a9ab82561ccc9273ac3cfca19a39db1 # v3.11.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/plan.yml@3a824314def9799e7e9aced630590e0cea259900 # v3.16.0
     permissions:
       contents: read
     with:
@@ -45,7 +45,7 @@ jobs:
   lint:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).lint }}
-    uses: sjors-agentic/ci-workflows/.github/workflows/lint.yml@86391e748a9ab82561ccc9273ac3cfca19a39db1 # v3.11.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/lint.yml@3a824314def9799e7e9aced630590e0cea259900 # v3.16.0
     permissions:
       contents: read
     with:
@@ -64,7 +64,7 @@ jobs:
   test:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).test }}
-    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@86391e748a9ab82561ccc9273ac3cfca19a39db1 # v3.11.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@3a824314def9799e7e9aced630590e0cea259900 # v3.16.0
     permissions:
       contents: read
     with:
@@ -83,7 +83,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: sjors-agentic/ci-workflows/actions/setup-ci@86391e748a9ab82561ccc9273ac3cfca19a39db1 # v3.11.0
+      - uses: sjors-agentic/ci-workflows/actions/setup-ci@3a824314def9799e7e9aced630590e0cea259900 # v3.16.0
         with:
           tools: bun@1.4.2
       - run: bun run generated:check
@@ -94,7 +94,7 @@ jobs:
   static-checks:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes)['static-checks'] }}
-    uses: sjors-agentic/ci-workflows/.github/workflows/static-checks.yml@86391e748a9ab82561ccc9273ac3cfca19a39db1 # v3.11.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/static-checks.yml@3a824314def9799e7e9aced630590e0cea259900 # v3.16.0
     permissions:
       contents: read
       actions: read
@@ -116,7 +116,7 @@ jobs:
   ci-gate:
     if: ${{ always() }}
     needs: [plan, lint, test, generated, static-checks, heavy]
-    uses: sjors-agentic/ci-workflows/.github/workflows/ci-gate.yml@86391e748a9ab82561ccc9273ac3cfca19a39db1 # v3.11.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/ci-gate.yml@3a824314def9799e7e9aced630590e0cea259900 # v3.16.0
     permissions: {}
     with:
       needs: ${{ toJSON(needs) }}
